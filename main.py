@@ -3,6 +3,7 @@
 Usage:
     python main.py                # interactive mode
     python main.py "2 * (3 + 4)"  # evaluate a single expression
+    python main.py --gui          # launch the tkinter GUI
 """
 
 import sys
@@ -41,6 +42,9 @@ def interactive():
 
 def main(argv):
     if len(argv) > 1:
+        if argv[1] in {"--gui", "-g"}:
+            from gui import main as gui_main
+            return gui_main()
         print(run_expression(" ".join(argv[1:])))
         return 0
     interactive()
