@@ -8,6 +8,7 @@ can be computed without executing arbitrary code.
 import ast
 import operator
 
+from division import divide, floor_divide
 from exponential import exponential
 
 
@@ -21,12 +22,6 @@ def subtract(a, b):
 
 def multiply(a, b):
     return a * b
-
-
-def divide(a, b):
-    if b == 0:
-        raise ZeroDivisionError("cannot divide by zero")
-    return a / b
 
 
 def power(a, b):
@@ -44,6 +39,7 @@ _BINARY_OPS = {
     ast.Sub: subtract,
     ast.Mult: multiply,
     ast.Div: divide,
+    ast.FloorDiv: floor_divide,
     ast.Pow: power,
     ast.Mod: modulo,
 }
@@ -61,7 +57,7 @@ _FUNCTIONS = {
 def evaluate(expression):
     """Evaluate a math expression string and return the numeric result.
 
-    Supports +, -, *, /, %, **, parentheses, unary +/-, and the
+    Supports +, -, *, /, //, %, **, parentheses, unary +/-, and the
     function exp(x) (e raised to the power x).
     Raises ValueError for malformed or unsupported expressions and
     ZeroDivisionError for division/modulo by zero.
