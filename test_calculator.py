@@ -2,8 +2,9 @@ import math
 import unittest
 
 from calculator import (
-    add, divide, evaluate, modulo, multiply, power, subtract,
+    add, evaluate, modulo, multiply, power, subtract,
 )
+from division import divide
 from exponential import exponential
 
 
@@ -45,6 +46,7 @@ class TestEvaluate(unittest.TestCase):
         self.assertEqual(evaluate("10 - 4"), 6)
         self.assertEqual(evaluate("3 * 7"), 21)
         self.assertEqual(evaluate("10 / 4"), 2.5)
+        self.assertEqual(evaluate("10 // 4"), 2)
         self.assertEqual(evaluate("10 % 3"), 1)
         self.assertEqual(evaluate("2 ** 10"), 1024)
 
@@ -82,6 +84,8 @@ class TestEvaluate(unittest.TestCase):
     def test_division_by_zero(self):
         with self.assertRaises(ZeroDivisionError):
             evaluate("1 / 0")
+        with self.assertRaises(ZeroDivisionError):
+            evaluate("1 // 0")
 
     def test_invalid_expressions(self):
         for bad in ["", "   ", "2 +", "hello", "1 2"]:
@@ -94,6 +98,12 @@ class TestEvaluate(unittest.TestCase):
         self.assertAlmostEqual(evaluate("exp(2 * 3)"), math.exp(6))
         self.assertAlmostEqual(evaluate("2 * exp(0) + 1"), 3)
         self.assertAlmostEqual(evaluate("exp(exp(0))"), math.e)
+
+    def test_power_exponent_too_large(self):
+        with self.assertRaises(OverflowError):
+            evaluate("9 ** 9 ** 9")
+        # but reasonable large powers still work
+        self.assertEqual(evaluate("2 ** 100"), 2 ** 100)
 
     def test_exp_overflow(self):
         with self.assertRaises(OverflowError):

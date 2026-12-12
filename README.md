@@ -7,7 +7,7 @@ Implements [issue #1](https://github.com/eadukondal/DevInRepository11Dec2026/iss
 
 ## Features
 
-- Operators: `+`, `-`, `*`, `/`, `%`, `**`
+- Operators: `+`, `-`, `*`, `/`, `//`, `%`, `**`
 - Functions: `exp(x)` (e raised to the power x)
 - Parentheses and standard operator precedence
 - Unary `+` / `-` (e.g. `-(3 + 2)`)
@@ -63,6 +63,7 @@ Click the on-screen buttons or type on the keyboard: digits, operators,
 |---------------------|------------------------------------------------|
 | `calculator.py`     | Arithmetic ops + safe expression evaluator     |
 | `exponential.py`    | Exponential function (`exp(x)` = e^x)          |
+| `division.py`       | Division operations (`/`, `//`)                |
 | `main.py`           | CLI (interactive REPL and one-shot expression) |
 | `gui.py`            | tkinter GUI                                    |
 | `test_calculator.py`| Unit tests                                     |
