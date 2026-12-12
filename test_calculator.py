@@ -99,6 +99,12 @@ class TestEvaluate(unittest.TestCase):
         self.assertAlmostEqual(evaluate("2 * exp(0) + 1"), 3)
         self.assertAlmostEqual(evaluate("exp(exp(0))"), math.e)
 
+    def test_power_exponent_too_large(self):
+        with self.assertRaises(OverflowError):
+            evaluate("9 ** 9 ** 9")
+        # but reasonable large powers still work
+        self.assertEqual(evaluate("2 ** 100"), 2 ** 100)
+
     def test_exp_overflow(self):
         with self.assertRaises(OverflowError):
             evaluate("exp(1000)")

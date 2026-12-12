@@ -7,25 +7,30 @@ Usage:
 """
 
 import sys
+from typing import List, Union
 
 from calculator import evaluate
 
+Number = Union[int, float]
 
-def format_result(value):
+
+def format_result(value: Number) -> Number:
     """Display integral floats as ints (e.g. 4.0 -> 4)."""
     if isinstance(value, float) and value.is_integer():
         return int(value)
     return value
 
 
-def run_expression(expression):
+def run_expression(expression: str) -> Union[Number, str]:
+    """Evaluate an expression, returning the result or an error string."""
     try:
         return format_result(evaluate(expression))
     except (ValueError, ZeroDivisionError, OverflowError) as exc:
         return f"Error: {exc}"
 
 
-def interactive():
+def interactive() -> None:
+    """Run the read-eval-print loop until the user quits."""
     print("Calculator — enter an expression, or 'quit' to exit.")
     while True:
         try:
@@ -40,7 +45,8 @@ def interactive():
         print(run_expression(line))
 
 
-def main(argv):
+def main(argv: List[str]) -> int:
+    """Entry point: evaluate argv expressions or start interactive mode."""
     if len(argv) > 1:
         if argv[1] in {"--gui", "-g"}:
             from gui import main as gui_main
