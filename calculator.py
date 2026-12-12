@@ -8,6 +8,8 @@ can be computed without executing arbitrary code.
 import ast
 import operator
 
+from exponential import exponential
+
 
 def add(a, b):
     return a + b
@@ -51,11 +53,16 @@ _UNARY_OPS = {
     ast.USub: operator.neg,
 }
 
+_FUNCTIONS = {
+    "exp": exponential,
+}
+
 
 def evaluate(expression):
     """Evaluate a math expression string and return the numeric result.
 
-    Supports +, -, *, /, %, **, parentheses, and unary +/-.
+    Supports +, -, *, /, %, **, parentheses, unary +/-, and the
+    function exp(x) (e raised to the power x).
     Raises ValueError for malformed or unsupported expressions and
     ZeroDivisionError for division/modulo by zero.
     """
@@ -77,4 +84,14 @@ def _eval_node(node):
         return _BINARY_OPS[type(node.op)](_eval_node(node.left), _eval_node(node.right))
     if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY_OPS:
         return _UNARY_OPS[type(node.op)](_eval_node(node.operand))
+    if isinstance(node, ast.Call):
+        return _eval_call(node)
     raise ValueError(f"unsupported expression: {ast.dump(node)}")
+
+
+def _eval_call(node):
+    if not isinstance(node.func, ast.Name) or node.func.id not in _FUNCTIONS:
+        raise ValueError(f"unsupported function: {ast.dump(node.func)}")
+    if node.keywords or len(node.args) != 1:
+        raise ValueError(f"{node.func.id}() takes exactly one argument")
+    return _FUNCTIONS[node.func.id](_eval_node(node.args[0]))

@@ -1,6 +1,10 @@
+import math
 import unittest
 
-from calculator import add, divide, evaluate, modulo, multiply, power, subtract
+from calculator import (
+    add, divide, evaluate, modulo, multiply, power, subtract,
+)
+from exponential import exponential
 
 
 class TestOperations(unittest.TestCase):
@@ -29,6 +33,11 @@ class TestOperations(unittest.TestCase):
         with self.assertRaises(ZeroDivisionError):
             modulo(1, 0)
 
+    def test_exponential(self):
+        self.assertEqual(exponential(0), 1)
+        self.assertAlmostEqual(exponential(1), math.e)
+        self.assertAlmostEqual(exponential(-1), 1 / math.e)
+
 
 class TestEvaluate(unittest.TestCase):
     def test_basic_arithmetic(self):
@@ -49,6 +58,24 @@ class TestEvaluate(unittest.TestCase):
         self.assertEqual(evaluate("--5"), 5)
         self.assertEqual(evaluate("-(3 + 2)"), -5)
 
+    def test_float_and_scientific_literals(self):
+        self.assertEqual(evaluate("2.5 * 2"), 5)
+        self.assertAlmostEqual(evaluate("0.1 + 0.2"), 0.3)
+        self.assertEqual(evaluate("1e3"), 1000)
+        self.assertEqual(evaluate("1.5e-2"), 0.015)
+
+    def test_power_edge_cases(self):
+        self.assertEqual(evaluate("2 ** -1"), 0.5)
+        self.assertEqual(evaluate("-2 ** 2"), -4)
+        self.assertEqual(evaluate("(-2) ** 2"), 4)
+
+    def test_negative_operands(self):
+        self.assertEqual(evaluate("-2 * -3"), 6)
+        self.assertEqual(evaluate("10 % -3"), -2)
+
+    def test_nested_parentheses(self):
+        self.assertEqual(evaluate("((1 + 2) * (3 - 1)) / 2"), 3)
+
     def test_whitespace(self):
         self.assertEqual(evaluate("  1   +   2 "), 3)
 
@@ -58,6 +85,22 @@ class TestEvaluate(unittest.TestCase):
 
     def test_invalid_expressions(self):
         for bad in ["", "   ", "2 +", "hello", "1 2"]:
+            with self.assertRaises(ValueError, msg=bad):
+                evaluate(bad)
+
+    def test_exponential_function(self):
+        self.assertEqual(evaluate("exp(0)"), 1)
+        self.assertAlmostEqual(evaluate("exp(1)"), math.e)
+        self.assertAlmostEqual(evaluate("exp(2 * 3)"), math.exp(6))
+        self.assertAlmostEqual(evaluate("2 * exp(0) + 1"), 3)
+        self.assertAlmostEqual(evaluate("exp(exp(0))"), math.e)
+
+    def test_exp_overflow(self):
+        with self.assertRaises(OverflowError):
+            evaluate("exp(1000)")
+
+    def test_invalid_function_calls(self):
+        for bad in ["exp()", "exp(1, 2)", "exp(x=1)", "foo(1)", "exp"]:
             with self.assertRaises(ValueError, msg=bad):
                 evaluate(bad)
 

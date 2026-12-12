@@ -25,7 +25,7 @@ _BUTTONS = [
      ("−", "op", "-")],
     [("0", "digit", "0"), (".", "digit", "."), ("%", "op", "%"),
      ("+", "op", "+")],
-    [("xʸ", "op", "**"), ("=", "equals", "=")],
+    [("xʸ", "op", "**"), ("eˣ", "op", "exp("), ("=", "equals", "=")],
 ]
 
 _STYLES = {
@@ -66,7 +66,7 @@ class CalculatorGUI(tk.Tk):
         for r, row in enumerate(_BUTTONS, start=1):
             c = 0
             for label, style, value in row:
-                colspan = 3 if value == "=" else 1
+                colspan = 4 - c if value == "=" else 1
                 btn = tk.Button(
                     self, text=label, font=btn_font, bd=0, height=2,
                     command=lambda v=value: self._press(v), **_STYLES[style],
